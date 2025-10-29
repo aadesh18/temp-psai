@@ -1,0 +1,122 @@
+{
+  "_comment": "NOTE: background_color is synced from src/theme/tokens.ts - Run 'node scripts/sync-theme.js' after changes",
+  "name": "PropertyShield AI - Unified Platform",
+  "short_name": "PropertyShield",
+  "description": "Revolutionary property management and field service platform",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#E5E7EB",
+  "theme_color": "#E62727",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "lang": "en",
+  "categories": [
+    "productivity",
+    "utilities",
+    "business"
+  ],
+  "icons": [
+    {
+      "src": "/icons/icon-72x72.png",
+      "sizes": "72x72",
+      "type": "image/png",
+      "purpose": "maskable any"
+    },
+    {
+      "src": "/icons/icon-96x96.png",
+      "sizes": "96x96",
+      "type": "image/png",
+      "purpose": "maskable any"
+    },
+    {
+      "src": "/icons/icon-128x128.png",
+      "sizes": "128x128",
+      "type": "image/png",
+      "purpose": "maskable any"
+    },
+    {
+      "src": "/icons/vendor/icon-144x144.png",
+      "sizes": "144x144",
+      "type": "image/png",
+      "purpose": "maskable any"
+    },
+    {
+      "src": "/icons/icon-152x152.png",
+      "sizes": "152x152",
+      "type": "image/png",
+      "purpose": "maskable any"
+    },
+    {
+      "src": "/icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable any"
+    },
+    {
+      "src": "/icons/icon-384x384.png",
+      "sizes": "384x384",
+      "type": "image/png",
+      "purpose": "maskable any"
+    },
+    {
+      "src": "/icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Emergency Jobs",
+      "short_name": "Emergency",
+      "description": "View emergency job alerts",
+      "url": "/vendor-tech?tab=jobs&filter=urgent",
+      "icons": [
+        {
+          "src": "/icons/emergency-shortcut.png",
+          "sizes": "96x96"
+        }
+      ]
+    },
+    {
+      "name": "Time Clock",
+      "short_name": "Clock",
+      "description": "Clock in/out and manage time",
+      "url": "/vendor-tech?tab=dashboard&action=timeclock",
+      "icons": [
+        {
+          "src": "/icons/clock-shortcut.png",
+          "sizes": "96x96"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshots/dashboard-mobile.png",
+      "sizes": "390x844",
+      "type": "image/png",
+      "platform": "narrow",
+      "label": "Dashboard view showing job metrics and time tracking"
+    },
+    {
+      "src": "/screenshots/jobs-mobile.png",
+      "sizes": "390x844",
+      "type": "image/png",
+      "platform": "narrow",
+      "label": "Active jobs list with emergency alerts"
+    }
+  ],
+  "prefer_related_applications": false,
+  "related_applications": [
+    {
+      "platform": "play",
+      "url": "https://play.google.com/store/apps/details?id=app.lovable.1886079dbf204857b52148152a5c0c1d",
+      "id": "app.lovable.1886079dbf204857b52148152a5c0c1d"
+    },
+    {
+      "platform": "itunes",
+      "url": "https://apps.apple.com/app/vendorshield-pro/id1234567890"
+    }
+  ]
+}

@@ -1,0 +1,272 @@
+name: Bug Detection & Classification
+
+on:
+  issues:
+    types: [opened, edited, labeled]
+  pull_request:
+    types: [opened, synchronize, reopened]
+  schedule:
+    # Run automated bug detection weekly
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+jobs:
+  auto-label-issues:
+    if: github.event_name == 'issues'
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Auto-label bug issues
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const { issue } = context.payload;
+          const title = issue.title.toLowerCase();
+          const body = issue.body ? issue.body.toLowerCase() : '';
+          
+          // Auto-assign labels based on content
+          const labels = [];
+          
+          // Priority classification
+          if (title.includes('critical') || title.includes('urgent') || body.includes('data loss')) {
+            labels.push('priority:critical');
+          } else if (title.includes('high') || body.includes('blocks user')) {
+            labels.push('priority:high');
+          } else if (title.includes('medium')) {
+            labels.push('priority:medium');
+          } else {
+            labels.push('priority:low');
+          }
+          
+          // Component classification
+          if (body.includes('ui') || body.includes('interface') || body.includes('design')) {
+            labels.push('component:ui');
+          }
+          if (body.includes('api') || body.includes('endpoint') || body.includes('server')) {
+            labels.push('component:api');
+          }
+          if (body.includes('database') || body.includes('sql') || body.includes('query')) {
+            labels.push('component:database');
+          }
+          if (body.includes('auth') || body.includes('login') || body.includes('permission')) {
+            labels.push('component:auth');
+          }
+          if (body.includes('performance') || body.includes('slow') || body.includes('memory')) {
+            labels.push('component:performance');
+          }
+          
+          // Effort estimation
+          if (body.includes('quick') || body.includes('typo') || body.includes('config')) {
+            labels.push('effort:small');
+          } else if (body.includes('complex') || body.includes('refactor') || body.includes('architecture')) {
+            labels.push('effort:large');
+          } else {
+            labels.push('effort:medium');
+          }
+          
+          // Apply labels
+          if (labels.length > 0) {
+            await github.rest.issues.addLabels({
+              ...context.repo,
+              issue_number: issue.number,
+              labels: labels
+            });
+          }
+
+  security-scan:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20.x'
+        cache: 'npm'
+    
+    - name: Install dependencies
+      run: npm ci
+    
+    - name: Security vulnerability scan
+      run: |
+        npm audit --audit-level moderate --json > security-report.json || true
+        
+    - name: Analyze security report
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const fs = require('fs');
+          
+          try {
+            const report = JSON.parse(fs.readFileSync('security-report.json', 'utf8'));
+            
+            if (report.metadata && report.metadata.vulnerabilities) {
+              const { vulnerabilities } = report.metadata;
+              const total = vulnerabilities.high + vulnerabilities.critical;
+              
+              if (total > 0) {
+                const comment = `🚨 **Security Alert**: This PR introduces ${total} security vulnerabilities:
+                - Critical: ${vulnerabilities.critical}
+                - High: ${vulnerabilities.high}
+                - Moderate: ${vulnerabilities.moderate}
+                - Low: ${vulnerabilities.low}
+                
+                Please run \`npm audit fix\` to resolve these issues before merging.`;
+                
+                await github.rest.issues.createComment({
+                  ...context.repo,
+                  issue_number: context.payload.pull_request.number,
+                  body: comment
+                });
+                
+                // Add security label
+                await github.rest.issues.addLabels({
+                  ...context.repo,
+                  issue_number: context.payload.pull_request.number,
+                  labels: ['security', 'needs-review']
+                });
+              }
+            }
+          } catch (error) {
+            console.log('No security issues found or report malformed');
+          }
+
+  performance-regression:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20.x'
+        cache: 'npm'
+    
+    - name: Install dependencies
+      run: npm ci
+    
+    - name: Build and analyze bundle
+      run: |
+        npm run build
+        npm run analyze:bundle -- --json > bundle-stats.json
+    
+    - name: Check for performance regression
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const fs = require('fs');
+          const path = require('path');
+          
+          // Bundle size thresholds (in KB)
+          const MAX_BUNDLE_SIZE = 500;
+          const MAX_CHUNK_SIZE = 200;
+          
+          try {
+            const stats = JSON.parse(fs.readFileSync('bundle-stats.json', 'utf8'));
+            const assets = stats.assets || [];
+            
+            let warnings = [];
+            
+            assets.forEach(asset => {
+              const sizeKB = Math.round(asset.size / 1024);
+              
+              if (asset.name.endsWith('.js')) {
+                if (sizeKB > MAX_BUNDLE_SIZE) {
+                  warnings.push(`⚠️ Large bundle: ${asset.name} (${sizeKB}KB > ${MAX_BUNDLE_SIZE}KB)`);
+                } else if (sizeKB > MAX_CHUNK_SIZE) {
+                  warnings.push(`⚠️ Large chunk: ${asset.name} (${sizeKB}KB > ${MAX_CHUNK_SIZE}KB)`);
+                }
+              }
+            });
+            
+            if (warnings.length > 0) {
+              const comment = `📊 **Bundle Size Warning**:\n\n${warnings.join('\n')}\n\nConsider code splitting or tree shaking to reduce bundle size.`;
+              
+              await github.rest.issues.createComment({
+                ...context.repo,
+                issue_number: context.payload.pull_request.number,
+                body: comment
+              });
+              
+              await github.rest.issues.addLabels({
+                ...context.repo,
+                issue_number: context.payload.pull_request.number,
+                labels: ['performance', 'needs-optimization']
+              });
+            }
+          } catch (error) {
+            console.log('Bundle analysis failed or no issues found');
+          }
+
+  automated-testing:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20.x'
+        cache: 'npm'
+    
+    - name: Install dependencies
+      run: npm ci
+    
+    - name: Run comprehensive test suite
+      run: |
+        npm run test:coverage
+        npm run lint
+        npm run type-check
+        
+    - name: Generate bug detection report
+      run: |
+        echo "# Automated Bug Detection Report" > bug-report.md
+        echo "Date: $(date)" >> bug-report.md
+        echo "" >> bug-report.md
+        
+        # Test results
+        echo "## Test Results" >> bug-report.md
+        npm run test:coverage 2>&1 | tail -20 >> bug-report.md
+        
+        # Lint results
+        echo "## Lint Issues" >> bug-report.md
+        npm run lint 2>&1 | grep -E "(error|warning)" >> bug-report.md || echo "No lint issues found" >> bug-report.md
+        
+        # Type errors
+        echo "## Type Errors" >> bug-report.md
+        npm run type-check 2>&1 | grep -E "error TS" >> bug-report.md || echo "No type errors found" >> bug-report.md
+    
+    - name: Upload bug detection report
+      uses: actions/upload-artifact@v3
+      with:
+        name: bug-detection-report
+        path: bug-report.md
+        retention-days: 30
+        
+    - name: Create issue for critical findings
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const fs = require('fs');
+          
+          try {
+            const report = fs.readFileSync('bug-report.md', 'utf8');
+            
+            // Check for critical issues that warrant an automated issue
+            if (report.includes('error TS') || report.includes('✗') || report.includes('Failed')) {
+              await github.rest.issues.create({
+                ...context.repo,
+                title: `🤖 Automated Bug Detection - ${new Date().toISOString().split('T')[0]}`,
+                body: `Automated testing has detected potential issues:\n\n\`\`\`\n${report}\n\`\`\`\n\nPlease review and address these findings.`,
+                labels: ['automated', 'bug', 'triage']
+              });
+            }
+          } catch (error) {
+            console.log('No critical issues found in automated scan');
+          }

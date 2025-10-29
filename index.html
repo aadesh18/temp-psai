@@ -1,0 +1,437 @@
+
+<!DOCTYPE html>
+<html lang="en">
+  <!--
+    NOTE: Background colors in PWA manifests below are synced from src/theme/tokens.ts
+    Run 'node scripts/sync-theme.js' after changing background colors in tokens.ts
+  -->
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <title>VendorShield Pro - Field Tech App</title>
+    <meta name="description" content="Revolutionary field service platform for vendor technicians" />
+    <meta name="author" content="VendorShield Pro" />
+    
+    <!-- PWA Meta Tags -->
+    <meta name="application-name" content="VendorShield Pro" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="VendorShield" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="msapplication-config" content="/browserconfig.xml" />
+    <meta name="msapplication-TileColor" content="#E62727" />
+    <meta name="msapplication-tap-highlight" content="no" />
+
+    <!-- Theme Colors -->
+    <meta name="theme-color" content="#E62727" />
+    <meta name="msapplication-navbutton-color" content="#E62727" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="#E62727" />
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.json" />
+    
+    <!-- App Icons -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/icons/icon-16x16.png" />
+    <link rel="apple-touch-icon" href="/icons/icon-180x180.png" />
+    <link rel="apple-touch-icon" sizes="152x152" href="/icons/icon-152x152.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/icon-180x180.png" />
+    <link rel="apple-touch-icon" sizes="167x167" href="/icons/icon-167x167.png" />
+    
+    <!-- Startup Images for iOS -->
+    <link rel="apple-touch-startup-image" href="/icons/splash-2048x2732.png" sizes="2048x2732" />
+    <link rel="apple-touch-startup-image" href="/icons/splash-1668x2224.png" sizes="1668x2224" />
+    <link rel="apple-touch-startup-image" href="/icons/splash-1536x2048.png" sizes="1536x2048" />
+    <link rel="apple-touch-startup-image" href="/icons/splash-1125x2436.png" sizes="1125x2436" />
+    <link rel="apple-touch-startup-image" href="/icons/splash-1242x2208.png" sizes="1242x2208" />
+    <link rel="apple-touch-startup-image" href="/icons/splash-750x1334.png" sizes="750x1334" />
+    <link rel="apple-touch-startup-image" href="/icons/splash-640x1136.png" sizes="640x1136" />
+
+    <!-- Open Graph Meta Tags -->
+    <meta property="og:title" content="VendorShield Pro - Field Tech App" />
+    <meta property="og:description" content="Revolutionary field service platform for vendor technicians" />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/icons/icon-512x512.png" />
+    <meta property="og:site_name" content="VendorShield Pro" />
+
+    <!-- Twitter Meta Tags -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@vendorshieldpro" />
+    <meta name="twitter:image" content="/icons/icon-512x512.png" />
+    <meta name="twitter:title" content="VendorShield Pro - Field Tech App" />
+    <meta name="twitter:description" content="Revolutionary field service platform for vendor technicians" />
+    
+    <!-- Favicon -->
+    <link rel="icon" href="/icons/icon-32x32.png" type="image/png" />
+  </head>
+
+  <body>
+    <div id="root"></div>
+    
+    <!-- PWA Install Prompt -->
+    <div id="pwa-install-banner" style="display: none;">
+      <div style="position: fixed; bottom: 20px; left: 20px; right: 20px; background: #E62727; color: white; padding: 16px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 9999; display: flex; align-items: center; justify-content: space-between;">
+        <div>
+          <div id="pwa-banner-title" style="font-weight: bold; margin-bottom: 4px;">Install VendorShield Pro</div>
+          <div id="pwa-banner-desc" style="font-size: 14px; opacity: 0.9;">Get the full app experience</div>
+        </div>
+        <div>
+          <button id="pwa-install-button" style="background: white; color: #E62727; border: none; padding: 8px 16px; border-radius: 6px; font-weight: bold; margin-right: 8px; cursor: pointer;">Install</button>
+          <button id="pwa-dismiss-button" style="background: rgba(255,255,255,0.2); color: white; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer;">×</button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Service Worker Registration -->
+    <script>
+      // Dynamic manifest based on current route
+      function updateManifest() {
+        const manifestLink = document.querySelector('link[rel="manifest"]');
+        const currentPath = window.location.pathname;
+        const currentHash = window.location.hash;
+        
+        console.log('Current path:', currentPath, 'Hash:', currentHash);
+        
+        if (currentPath.includes('maintenance-team') || currentHash.includes('maintenance-team')) {
+          console.log('Generating MaintShield manifest');
+          
+          const maintenanceManifest = {
+            "name": "MaintShield Pro - Maintenance Team",
+            "short_name": "MaintShield",
+            "description": "Advanced maintenance management platform for property technicians",
+            "start_url": "/maintenance-team",
+            "display": "standalone",
+            "background_color": "#E5E7EB",
+            "theme_color": "#2563eb",
+            "orientation": "portrait-primary",
+            "scope": "/",
+            "lang": "en",
+            "categories": ["productivity", "utilities", "business"],
+            "icons": [
+              {
+                "src": "/icons/maintenance/icon-96x96.png",
+                "sizes": "96x96",
+                "type": "image/png",
+                "purpose": "maskable any"
+              },
+              {
+                "src": "/icons/maintenance/icon-144x144.png",
+                "sizes": "144x144",
+                "type": "image/png",
+                "purpose": "maskable any"
+              },
+              {
+                "src": "/icons/maintenance/icon-192x192.png",
+                "sizes": "192x192",
+                "type": "image/png",
+                "purpose": "maskable any"
+              },
+              {
+                "src": "/icons/maintenance/icon-512x512.png",
+                "sizes": "512x512",
+                "type": "image/png",
+                "purpose": "maskable any"
+              }
+            ],
+            "shortcuts": [
+              {
+                "name": "Work Orders",
+                "short_name": "Orders",
+                "description": "View and manage work orders",
+                "url": "/maintenance-team?tab=orders",
+                "icons": [
+                  {
+                    "src": "/icons/maintenance/icon-192x192.png",
+                    "sizes": "96x96"
+                  }
+                ]
+              },
+              {
+                "name": "Inventory",
+                "short_name": "Inventory",
+                "description": "Check parts and inventory",
+                "url": "/maintenance-team?tab=inventory",
+                "icons": [
+                  {
+                    "src": "/icons/maintenance/icon-192x192.png",
+                    "sizes": "96x96"
+                  }
+                ]
+              }
+            ]
+          };
+          
+          // Update page meta tags for MaintShield
+          document.title = "MaintShield Pro - Maintenance Team";
+          document.querySelector('meta[name="description"]').setAttribute('content', 'Advanced maintenance management platform for property technicians');
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#2563eb');
+          
+          const blob = new Blob([JSON.stringify(maintenanceManifest)], { type: 'application/json' });
+          const manifestUrl = URL.createObjectURL(blob);
+          manifestLink.href = manifestUrl;
+          console.log('MaintShield manifest updated:', manifestUrl);
+          
+        } else if (currentPath.includes('vendor-tech') || currentHash.includes('vendor-tech')) {
+          console.log('Generating VendorShield manifest');
+          
+          const vendorManifest = {
+            "name": "VendorShield Pro - Field Tech",
+            "short_name": "VendorShield",
+            "description": "Revolutionary field service platform for vendor technicians",
+            "start_url": "/vendor-tech",
+            "display": "standalone",
+            "background_color": "#E5E7EB",
+            "theme_color": "#E62727",
+            "orientation": "portrait-primary",
+            "scope": "/",
+            "lang": "en",
+            "categories": ["productivity", "utilities", "business"],
+            "icons": [
+              {
+                "src": "/icons/vendor/icon-96x96.png",
+                "sizes": "96x96",
+                "type": "image/png",
+                "purpose": "maskable any"
+              },
+              {
+                "src": "/icons/vendor/icon-144x144.png",
+                "sizes": "144x144",
+                "type": "image/png",
+                "purpose": "maskable any"
+              },
+              {
+                "src": "/icons/vendor/icon-192x192.png",
+                "sizes": "192x192",
+                "type": "image/png",
+                "purpose": "maskable any"
+              },
+              {
+                "src": "/icons/vendor/icon-512x512.png",
+                "sizes": "512x512",
+                "type": "image/png",
+                "purpose": "maskable any"
+              }
+            ],
+            "shortcuts": [
+              {
+                "name": "Emergency Jobs",
+                "short_name": "Emergency",
+                "description": "View emergency job alerts",
+                "url": "/vendor-tech?tab=jobs&filter=urgent",
+                "icons": [
+                  {
+                    "src": "/icons/vendor/icon-192x192.png",
+                    "sizes": "96x96"
+                  }
+                ]
+              },
+              {
+                "name": "Time Clock",
+                "short_name": "Clock",
+                "description": "Clock in/out and manage time",
+                "url": "/vendor-tech?tab=dashboard&action=timeclock",
+                "icons": [
+                  {
+                    "src": "/icons/vendor/icon-192x192.png",
+                    "sizes": "96x96"
+                  }
+                ]
+              }
+            ]
+          };
+          
+          // Update page meta tags for VendorShield
+          document.title = "VendorShield Pro - Field Tech App";
+          document.querySelector('meta[name="description"]').setAttribute('content', 'Revolutionary field service platform for vendor technicians');
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#E62727');
+          
+          const blob = new Blob([JSON.stringify(vendorManifest)], { type: 'application/json' });
+          const manifestUrl = URL.createObjectURL(blob);
+          manifestLink.href = manifestUrl;
+          console.log('VendorShield manifest updated:', manifestUrl);
+          
+        } else if (currentPath.includes('tenant') || currentHash.includes('tenant')) {
+          console.log('Generating Tenant manifest');
+          
+          const tenantManifest = {
+            "name": "PropertyShield Resident Portal",
+            "short_name": "Resident",
+            "description": "Your property management portal - submit requests, track maintenance, and more",
+            "start_url": "/tenant",
+            "display": "standalone",
+            "background_color": "#E5E7EB",
+            "theme_color": "#4f46e5",
+            "orientation": "portrait-primary",
+            "scope": "/",
+            "lang": "en",
+            "categories": ["lifestyle", "utilities"],
+            "icons": [
+              {
+                "src": "/icons/icon-192x192.png",
+                "sizes": "192x192",
+                "type": "image/png",
+                "purpose": "maskable any"
+              },
+              {
+                "src": "/icons/icon-512x512.png",
+                "sizes": "512x512",
+                "type": "image/png",
+                "purpose": "maskable any"
+              }
+            ],
+            "shortcuts": [
+              {
+                "name": "Submit Request",
+                "short_name": "Request",
+                "description": "Submit a maintenance request",
+                "url": "/tenant?tab=requests",
+                "icons": [{ "src": "/icons/icon-192x192.png", "sizes": "96x96" }]
+              },
+              {
+                "name": "Messages",
+                "short_name": "Messages",
+                "description": "View property messages",
+                "url": "/tenant?tab=communication",
+                "icons": [{ "src": "/icons/icon-192x192.png", "sizes": "96x96" }]
+              }
+            ]
+          };
+          
+          // Update page meta tags for Tenant
+          document.title = "PropertyShield Resident Portal";
+          document.querySelector('meta[name="description"]').setAttribute('content', 'Your property management portal');
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#4f46e5');
+          
+          const blob = new Blob([JSON.stringify(tenantManifest)], { type: 'application/json' });
+          const manifestUrl = URL.createObjectURL(blob);
+          manifestLink.href = manifestUrl;
+          console.log('Tenant manifest updated:', manifestUrl);
+          
+        } else {
+          console.log('Using default PropertyShield manifest');
+          // Reset to default manifest
+          manifestLink.href = '/manifest.json';
+          document.title = "PropertyShield AI - Unified Platform";
+          document.querySelector('meta[name="description"]').setAttribute('content', 'Revolutionary property management and field service platform');
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#E62727');
+        }
+      }
+      
+      // Update manifest on page load and route change
+      updateManifest();
+      
+      // Listen for route changes (for SPA navigation)
+      window.addEventListener('popstate', updateManifest);
+      
+      // Override pushState and replaceState to catch programmatic navigation
+      const originalPushState = history.pushState;
+      const originalReplaceState = history.replaceState;
+      
+      history.pushState = function() {
+        originalPushState.apply(history, arguments);
+        setTimeout(updateManifest, 0);
+      };
+      
+      history.replaceState = function() {
+        originalReplaceState.apply(history, arguments);
+        setTimeout(updateManifest, 0);
+      };
+    
+      // Register service worker for PWA functionality
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js')
+            .then((registration) => {
+              console.log('SW registered: ', registration);
+              
+              // Check for updates
+              registration.addEventListener('updatefound', () => {
+                const newWorker = registration.installing;
+                newWorker.addEventListener('statechange', () => {
+                  if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                    // New update available
+                    if (confirm('New version available! Refresh to update?')) {
+                      window.location.reload();
+                    }
+                  }
+                });
+              });
+            })
+            .catch((registrationError) => {
+              console.log('SW registration failed: ', registrationError);
+            });
+        });
+      }
+
+      // PWA Install Prompt
+      let deferredPrompt;
+      
+      window.addEventListener('beforeinstallprompt', (e) => {
+        console.log('PWA install prompt triggered');
+        e.preventDefault();
+        deferredPrompt = e;
+        
+        // Show custom install banner for both vendor tech and maintenance team apps
+        const currentPath = window.location.pathname;
+        if (currentPath.includes('vendor-tech') || currentPath.includes('maintenance-team')) {
+          const banner = document.getElementById('pwa-install-banner');
+          const bannerTitle = document.getElementById('pwa-banner-title');
+          const bannerDesc = document.getElementById('pwa-banner-desc');
+          
+          if (currentPath.includes('maintenance-team')) {
+            if (bannerTitle) bannerTitle.textContent = 'Install MaintShield Pro';
+            if (bannerDesc) bannerDesc.textContent = 'Get the full maintenance team experience with offline access';
+          } else if (currentPath.includes('vendor-tech')) {
+            if (bannerTitle) bannerTitle.textContent = 'Install VendorShield Pro';
+            if (bannerDesc) bannerDesc.textContent = 'Get the full field tech experience with offline access';
+          }
+          
+          if (banner) banner.style.display = 'block';
+        }
+      });
+
+      // Handle install button click
+      document.addEventListener('DOMContentLoaded', () => {
+        const installButton = document.getElementById('pwa-install-button');
+        const dismissButton = document.getElementById('pwa-dismiss-button');
+        const banner = document.getElementById('pwa-install-banner');
+
+        if (installButton) {
+          installButton.addEventListener('click', async () => {
+            if (deferredPrompt) {
+              deferredPrompt.prompt();
+              const { outcome } = await deferredPrompt.userChoice;
+              console.log(`PWA install outcome: ${outcome}`);
+              deferredPrompt = null;
+            }
+            if (banner) banner.style.display = 'none';
+          });
+        }
+
+        if (dismissButton) {
+          dismissButton.addEventListener('click', () => {
+            if (banner) banner.style.display = 'none';
+            localStorage.setItem('pwa-install-dismissed', 'true');
+          });
+        }
+
+        // Don't show banner if previously dismissed
+        if (localStorage.getItem('pwa-install-dismissed') === 'true') {
+          if (banner) banner.style.display = 'none';
+        }
+      });
+
+      // Handle app install
+      window.addEventListener('appinstalled', (evt) => {
+        console.log('PWA was installed');
+        const banner = document.getElementById('pwa-install-banner');
+        if (banner) banner.style.display = 'none';
+      });
+    </script>
+    
+    <!-- IMPORTANT: DO NOT REMOVE THIS SCRIPT TAG OR THIS VERY COMMENT! -->
+    <script src="https://cdn.gpteng.co/gptengineer.js" type="module"></script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

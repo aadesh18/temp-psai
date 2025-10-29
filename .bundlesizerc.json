@@ -1,0 +1,16 @@
+[
+  {
+    "path": "./dist/**/*.js",
+    "maxSize": "250 kB",
+    "compression": "gzip"
+  },
+  {
+    "path": "./dist/**/*.css",
+    "maxSize": "50 kB",
+    "compression": "gzip"
+  },
+  {
+    "path": "./dist/index.html",
+    "maxSize": "10 kB"
+  }
+]

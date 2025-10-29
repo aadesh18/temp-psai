@@ -1,0 +1,87 @@
+# Global owners - will be requested for review on every PR unless more specific owners are defined
+* @team-leads
+
+# Frontend ownership
+/src/components/ @frontend-team @ui-ux-team
+/src/pages/ @frontend-team
+/src/hooks/ @frontend-team
+/src/lib/utils/ @frontend-team
+*.css @frontend-team @ui-ux-team
+*.scss @frontend-team @ui-ux-team
+
+# Backend ownership
+/src/lib/api/ @backend-team
+/src/lib/auth/ @backend-team @security-team
+/supabase/ @backend-team @database-team
+*.sql @database-team
+
+# Security-sensitive files require security team review
+/src/lib/auth/ @security-team
+/src/lib/encryption/ @security-team
+*.env.* @security-team @devops-team
+/scripts/security/ @security-team
+
+# Performance-critical files require performance team review
+/src/lib/performance/ @performance-team
+/scripts/optimization/ @performance-team
+webpack.config.* @performance-team
+vite.config.* @performance-team
+
+# Infrastructure and DevOps
+/.github/workflows/ @devops-team
+/docker/ @devops-team
+/scripts/deploy/ @devops-team
+*.yml @devops-team
+*.yaml @devops-team
+
+# Documentation requires technical writing review
+/docs/ @tech-writers @team-leads
+*.md @tech-writers
+README.* @tech-writers
+
+# Configuration files require senior review
+package.json @senior-developers @team-leads
+tsconfig.* @senior-developers
+.eslintrc.* @senior-developers
+.prettierrc.* @senior-developers
+tailwind.config.* @senior-developers @ui-ux-team
+
+# Database migrations require DBA review
+/supabase/migrations/ @database-team @senior-developers
+
+# API schema changes require API team review
+/src/lib/api/types/ @api-team @backend-team
+/src/integrations/supabase/types.ts @api-team @backend-team
+
+# Testing infrastructure
+/e2e/ @qa-team @test-automation-team
+/src/**/*.test.* @qa-team
+/src/**/*.spec.* @qa-team
+playwright.config.* @qa-team @test-automation-team
+vitest.config.* @qa-team
+
+# Build and bundling
+/scripts/build/ @build-team @devops-team
+rollup.config.* @build-team
+vite.config.* @build-team
+
+# Mobile/PWA specific
+/public/manifest.json @mobile-team @frontend-team
+/src/lib/capacitor/ @mobile-team
+capacitor.config.* @mobile-team
+
+# Accessibility
+/src/lib/accessibility/ @accessibility-team @ui-ux-team
+/src/components/ui/ @accessibility-team @ui-ux-team
+
+# Internationalization
+/src/lib/i18n/ @i18n-team
+/public/locales/ @i18n-team
+
+# Third-party integrations
+/src/integrations/ @integration-team @backend-team
+/src/lib/external/ @integration-team @security-team
+
+# Analytics and monitoring
+/src/lib/analytics/ @analytics-team
+/src/lib/monitoring/ @monitoring-team @devops-team

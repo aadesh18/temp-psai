@@ -1,0 +1,266 @@
+/* Import global theme styles - All CSS variables are defined in theme/index.css */
+@import './theme/index.css';
+
+/*
+  NOTE: All theme CSS variables are now centralized in src/theme/index.css
+  To change the background color, update src/theme/tokens.ts only.
+*/
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    @apply overflow-x-hidden antialiased;
+    max-width: 100vw;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  body {
+    @apply bg-background text-foreground overflow-x-hidden;
+    max-width: 100vw;
+    font-family: 'Inter', 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.6;
+    background-attachment: fixed;
+  }
+
+  #root {
+    @apply overflow-x-hidden;
+    max-width: 100vw;
+  }
+}
+
+@layer components {
+  /* Next.js-style glassmorphism card */
+  .glass-card {
+    @apply bg-white/70 backdrop-blur-xl border border-gray-200/50 rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300;
+  }
+  
+  /* Gradient text effects */
+  .gradient-text {
+    @apply bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent;
+  }
+  
+  .gradient-text-neutral {
+    @apply bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 bg-clip-text text-transparent;
+  }
+
+  .status-indicator {
+    @apply inline-block h-3 w-3 rounded-full shadow-sm;
+  }
+  
+  .status-ready {
+    @apply bg-status-ready shadow-green-500/25;
+  }
+  
+  .status-warning {
+    @apply bg-status-warning shadow-yellow-500/25;
+  }
+  
+  .status-danger {
+    @apply bg-status-danger shadow-red-500/25;
+  }
+
+  .gradient-red {
+    background: linear-gradient(135deg, #374151 0%, #1f2937 100%);
+  }
+
+  .gradient-black {
+    background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+  }
+
+  .gradient-premium {
+    background: linear-gradient(135deg, #6b7280 0%, #374151 100%);
+  }
+
+  .gradient-success {
+    background: linear-gradient(135deg, #10b981 0%, #34d399 100%);
+  }
+
+  .gradient-warning {
+    background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+  }
+
+  .glass-morphism {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+  }
+
+  .text-shadow {
+    text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+
+  .shadow-premium {
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  }
+
+  .shadow-glow {
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.08);
+  }
+
+  .shadow-glow-lg {
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.1);
+  }
+
+  .shadow-glow-xl {
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.12), 0 0 80px rgba(0, 0, 0, 0.05);
+  }
+
+  /* Enhanced 3D Shadow Effects */
+  .shadow-3d {
+    box-shadow: 
+      0 4px 8px rgba(0, 0, 0, 0.12),
+      0 8px 16px rgba(0, 0, 0, 0.08),
+      0 16px 32px rgba(0, 0, 0, 0.04),
+      0 0 0 1px rgba(255, 255, 255, 0.05);
+  }
+
+  .shadow-3d-hover {
+    box-shadow: 
+      0 8px 16px rgba(0, 0, 0, 0.15),
+      0 16px 32px rgba(0, 0, 0, 0.12),
+      0 32px 64px rgba(0, 0, 0, 0.08),
+      0 0 0 1px rgba(0, 0, 0, 0.05);
+  }
+
+  .shadow-3d-red {
+    box-shadow: 
+      0 4px 8px rgba(0, 0, 0, 0.12),
+      0 8px 16px rgba(0, 0, 0, 0.08),
+      0 16px 32px rgba(0, 0, 0, 0.04),
+      0 0 0 1px rgba(0, 0, 0, 0.05);
+  }
+
+  .shadow-3d-red-hover {
+    box-shadow: 
+      0 8px 16px rgba(0, 0, 0, 0.15),
+      0 16px 32px rgba(0, 0, 0, 0.12),
+      0 32px 64px rgba(0, 0, 0, 0.08),
+      0 0 0 1px rgba(0, 0, 0, 0.08);
+  }
+
+  .shadow-3d-black {
+    box-shadow: 
+      0 4px 8px rgba(0, 0, 0, 0.2),
+      0 8px 16px rgba(0, 0, 0, 0.15),
+      0 16px 32px rgba(0, 0, 0, 0.1),
+      0 0 0 1px rgba(0, 0, 0, 0.1);
+  }
+
+  .shadow-3d-black-hover {
+    box-shadow: 
+      0 8px 16px rgba(0, 0, 0, 0.25),
+      0 16px 32px rgba(0, 0, 0, 0.2),
+      0 32px 64px rgba(0, 0, 0, 0.15),
+      0 0 0 1px rgba(0, 0, 0, 0.15),
+      0 0 40px rgba(0, 0, 0, 0.3);
+  }
+
+  /* Mobile-specific utilities */
+  .mobile-container {
+    @apply w-full max-w-full overflow-x-hidden;
+  }
+
+  /* Enhanced hover effects */
+  .hover-lift {
+    @apply transition-all duration-300 hover:transform hover:scale-105 hover:shadow-3d-hover;
+  }
+
+  .hover-glow {
+    @apply transition-all duration-300 hover:shadow-glow;
+  }
+
+  /* Premium loading state */
+  .skeleton {
+    @apply animate-pulse bg-gradient-to-r from-gray-200 via-gray-300 to-gray-200 bg-[length:200%_100%];
+  }
+
+  /* Interactive elements */
+  .interactive {
+    @apply transition-all duration-200 hover:scale-105 active:scale-95;
+  }
+
+  /* Focus improvements */
+  .focus-premium {
+    @apply focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 focus:ring-offset-white;
+  }
+
+  /* Next.js-style blur backgrounds */
+  .bg-blur-gradient {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.6) 100%);
+    backdrop-filter: blur(20px);
+  }
+
+  /* Modern gradient animations */
+  .gradient-animate {
+    background: linear-gradient(-45deg, #6366f1, #8b5cf6, #d946ef, #ec4899);
+    background-size: 400% 400%;
+    animation: gradient-xy 15s ease infinite;
+  }
+
+  /* Hide scrollbar but keep functionality */
+  .hide-scrollbar {
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE and Edge */
+  }
+
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, Opera */
+  }
+}
+
+/* Custom animations */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes bounce-gentle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes slide-up {
+  0% { 
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  100% { 
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse-slow {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+.animate-shimmer {
+  animation: shimmer 2s infinite linear;
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+.animate-bounce-gentle {
+  animation: bounce-gentle 2s ease-in-out infinite;
+}
+
+.animate-slide-up {
+  animation: slide-up 0.6s ease-out;
+}
+
+.animate-pulse-slow {
+  animation: pulse-slow 3s ease-in-out infinite;
+}

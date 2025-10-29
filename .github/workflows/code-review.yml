@@ -1,0 +1,283 @@
+name: Code Review Automation
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  pull_request_review:
+    types: [submitted]
+  workflow_dispatch:
+
+jobs:
+  review-assignment:
+    if: github.event.action == 'opened' || github.event.action == 'ready_for_review'
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Auto-assign reviewers
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const { pull_request } = context.payload;
+          
+          // Get changed files
+          const files = await github.rest.pulls.listFiles({
+            ...context.repo,
+            pull_number: pull_request.number
+          });
+          
+          const changedFiles = files.data.map(file => file.filename);
+          let reviewers = [];
+          
+          // Assign reviewers based on file patterns
+          const patterns = {
+            'security': /\.(env|config|auth|security)\./,
+            'database': /\.(sql|migration|schema)\./,
+            'ui': /\.(css|scss|jsx|tsx|vue)$/,
+            'api': /\.(api|route|controller|service)\./,
+            'performance': /\.(perf|optimization|bundle)\./
+          };
+          
+          // Add specialized reviewers based on changes
+          for (const [specialty, pattern] of Object.entries(patterns)) {
+            if (changedFiles.some(file => pattern.test(file))) {
+              // In a real project, you'd map these to actual GitHub usernames
+              console.log(`Requires ${specialty} review for files:`, changedFiles.filter(f => pattern.test(f)));
+            }
+          }
+          
+          // Check for high-risk changes
+          const highRiskPatterns = [
+            /auth|security|login|password/i,
+            /database|migration|schema/i,
+            /payment|billing|stripe/i,
+            /admin|super|root/i
+          ];
+          
+          const isHighRisk = changedFiles.some(file => 
+            highRiskPatterns.some(pattern => pattern.test(file))
+          );
+          
+          if (isHighRisk) {
+            await github.rest.issues.addLabels({
+              ...context.repo,
+              issue_number: pull_request.number,
+              labels: ['high-risk', 'needs-senior-review']
+            });
+            
+            await github.rest.issues.createComment({
+              ...context.repo,
+              issue_number: pull_request.number,
+              body: `🚨 **High-Risk Changes Detected**\n\nThis PR modifies security-sensitive files and requires senior review:\n${changedFiles.filter(f => highRiskPatterns.some(p => p.test(f))).map(f => `- ${f}`).join('\n')}`
+            });
+          }
+
+  review-checklist:
+    if: github.event.action == 'opened'
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Add review checklist comment
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const checklist = `## Code Review Checklist
+
+### For the Author
+- [ ] **Clear Description**: PR description explains the changes and reasoning
+- [ ] **Tests Added**: Appropriate tests for new functionality
+- [ ] **Documentation**: Updated relevant documentation
+- [ ] **Self-Review**: Reviewed own code for obvious issues
+- [ ] **Breaking Changes**: Clearly marked and documented
+
+### For Reviewers
+- [ ] **Functionality**: Changes work as intended
+- [ ] **Code Quality**: Follows project standards and best practices
+- [ ] **Performance**: No significant performance regression
+- [ ] **Security**: No security vulnerabilities introduced
+- [ ] **Accessibility**: UI changes maintain accessibility standards
+- [ ] **Error Handling**: Appropriate error handling and edge cases
+- [ ] **Tests**: Tests are comprehensive and meaningful
+- [ ] **Documentation**: Code is well-documented and self-explanatory
+
+### Focus Areas
+Please pay special attention to:
+- Input validation and sanitization
+- Error handling and edge cases
+- Performance implications
+- Security considerations
+- Accessibility compliance
+- Mobile responsiveness (if UI changes)
+
+**Review Guidelines**: Focus on the code, not the coder. Ask clarifying questions and offer constructive suggestions.`;
+
+          await github.rest.issues.createComment({
+            ...context.repo,
+            issue_number: context.payload.pull_request.number,
+            body: checklist
+          });
+
+  quality-gates:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20.x'
+        cache: 'npm'
+    
+    - name: Install dependencies
+      run: npm ci
+    
+    - name: Run quality checks
+      run: |
+        npm run lint
+        npm run type-check
+        npm run test:coverage
+        npm run format:check
+    
+    - name: Check test coverage
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const fs = require('fs');
+          const path = require('path');
+          
+          try {
+            // Read coverage summary
+            const coveragePath = path.join(process.cwd(), 'coverage', 'coverage-summary.json');
+            if (fs.existsSync(coveragePath)) {
+              const coverage = JSON.parse(fs.readFileSync(coveragePath, 'utf8'));
+              const { lines, functions, branches, statements } = coverage.total;
+              
+              const minCoverage = 80; // Minimum required coverage
+              const issues = [];
+              
+              if (lines.pct < minCoverage) issues.push(`Lines: ${lines.pct}%`);
+              if (functions.pct < minCoverage) issues.push(`Functions: ${functions.pct}%`);
+              if (branches.pct < minCoverage) issues.push(`Branches: ${branches.pct}%`);
+              if (statements.pct < minCoverage) issues.push(`Statements: ${statements.pct}%`);
+              
+              if (issues.length > 0) {
+                const comment = `📊 **Test Coverage Below Threshold**\n\nThe following coverage metrics are below ${minCoverage}%:\n${issues.map(i => `- ${i}`).join('\n')}\n\nPlease add tests to improve coverage before merging.`;
+                
+                await github.rest.issues.createComment({
+                  ...context.repo,
+                  issue_number: context.payload.pull_request.number,
+                  body: comment
+                });
+                
+                await github.rest.issues.addLabels({
+                  ...context.repo,
+                  issue_number: context.payload.pull_request.number,
+                  labels: ['needs-tests', 'coverage-low']
+                });
+              } else {
+                const comment = `✅ **Test Coverage Excellent**\n\nAll coverage metrics meet requirements:\n- Lines: ${lines.pct}%\n- Functions: ${functions.pct}%\n- Branches: ${branches.pct}%\n- Statements: ${statements.pct}%`;
+                
+                await github.rest.issues.createComment({
+                  ...context.repo,
+                  issue_number: context.payload.pull_request.number,
+                  body: comment
+                });
+              }
+            }
+          } catch (error) {
+            console.log('Coverage report not found or malformed');
+          }
+
+  review-metrics:
+    if: github.event.action == 'submitted'
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Track review metrics
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const { pull_request, review } = context.payload;
+          
+          // Calculate review turnaround time
+          const prCreated = new Date(pull_request.created_at);
+          const reviewSubmitted = new Date(review.submitted_at);
+          const turnaroundHours = Math.round((reviewSubmitted - prCreated) / (1000 * 60 * 60));
+          
+          // Analyze review quality
+          const reviewBody = review.body || '';
+          const reviewQuality = {
+            hasComments: reviewBody.length > 50,
+            isConstructive: !reviewBody.includes('LGTM') || reviewBody.length > 100,
+            providesDetails: reviewBody.includes('?') || reviewBody.includes('consider') || reviewBody.includes('suggest')
+          };
+          
+          const qualityScore = Object.values(reviewQuality).filter(Boolean).length;
+          
+          // Log metrics (in real implementation, you'd send to analytics)
+          console.log('Review Metrics:', {
+            pr_number: pull_request.number,
+            reviewer: review.user.login,
+            turnaround_hours: turnaroundHours,
+            review_state: review.state,
+            quality_score: qualityScore,
+            review_length: reviewBody.length
+          });
+          
+          // Add quality feedback
+          if (review.state === 'approved' && turnaroundHours <= 24 && qualityScore >= 2) {
+            await github.rest.issues.createComment({
+              ...context.repo,
+              issue_number: pull_request.number,
+              body: `🌟 **Excellent Review**: Thank you @${review.user.login} for the thorough and timely review! (${turnaroundHours}h turnaround)`
+            });
+          }
+
+  merge-checklist:
+    if: github.event.review.state == 'approved'
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Pre-merge validation
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const { pull_request } = context.payload;
+          
+          // Check if all required checks pass
+          const checks = await github.rest.checks.listForRef({
+            ...context.repo,
+            ref: pull_request.head.sha
+          });
+          
+          const failedChecks = checks.data.check_runs.filter(check => 
+            check.status === 'completed' && check.conclusion !== 'success'
+          );
+          
+          if (failedChecks.length > 0) {
+            await github.rest.issues.createComment({
+              ...context.repo,
+              issue_number: pull_request.number,
+              body: `⚠️ **Cannot Merge**: The following checks are failing:\n${failedChecks.map(c => `- ${c.name}: ${c.conclusion}`).join('\n')}\n\nPlease resolve these issues before merging.`
+            });
+            
+            return;
+          }
+          
+          // Check for merge conflicts
+          if (pull_request.mergeable === false) {
+            await github.rest.issues.createComment({
+              ...context.repo,
+              issue_number: pull_request.number,
+              body: `🔀 **Merge Conflicts**: This PR has merge conflicts that must be resolved before merging.`
+            });
+            
+            return;
+          }
+          
+          // All checks pass
+          await github.rest.issues.createComment({
+            ...context.repo,
+            issue_number: pull_request.number,
+            body: `✅ **Ready to Merge**: All quality gates pass and conflicts are resolved. This PR is ready for merge.`
+          });
